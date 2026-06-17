@@ -1,0 +1,4 @@
+interface:
+  display_name: "Poker Player Note"
+  short_description: "Create compact poker player notes"
+  default_prompt: "Use $poker-player-note to create a player note from this poker hand screenshot and my observations."
