@@ -85,9 +85,48 @@ V 翻牌 x/c 50%，转牌 x，河牌面对 pot size bet call，摊牌 A-high。
 
 skill 会优先检查关键信息是否足够。如果位置、底池类型、行动线、下注尺度或牌面不清楚，它会先追问。
 
+## Windows 安装与校验
+
+在 Windows PowerShell 中运行校验前，先启用 Python UTF-8 模式，避免系统默认 GBK 编码导致中文文件误报解码错误：
+
+```powershell
+$env:PYTHONUTF8 = '1'
+
+python "C:\Users\lee\.codex\skills\.system\skill-creator\scripts\quick_validate.py" `
+  "C:\Users\lee\.codex\skills\poker-player-note"
+```
+
+预期结果：
+
+```text
+Skill is valid!
+```
+
+如需严格检查目录内所有文件是否能按 UTF-8 解码，可运行：
+
+```powershell
+$utf8 = [Text.UTF8Encoding]::new($false, $true)
+
+Get-ChildItem "C:\Users\lee\.codex\skills\poker-player-note" -File -Recurse |
+ForEach-Object {
+    $null = $utf8.GetString([IO.File]::ReadAllBytes($_.FullName))
+    "UTF-8 PASS: $($_.FullName)"
+}
+```
+
+这项检查验证文件内容，不依赖 PowerShell 控制台能否正确显示中文。当前 skill 文本文件采用 UTF-8 无 BOM。
+
 ## 角色代码
 
 ```text
+LPI = Limped Pot IP
+LPO = Limped Pot OOP
+
+ISO-IR = Isolation Pot IP Raiser
+ISO-OR = Isolation Pot OOP Raiser
+ISO-IC = Isolation Pot IP Caller
+ISO-OC = Isolation Pot OOP Caller
+
 SIR = SRP IP Raiser
 SOR = SRP OOP Raiser
 SIC = SRP IP Caller
@@ -106,11 +145,15 @@ SOC = SRP OOP Caller
 
 简单理解：
 
+- `LP` 是翻前无人加注的纯 limp pot
+- `ISO` 是先 limp、后 isolation raise 的底池
 - `S` 是单加注底池
 - `3` 是 3-bet 底池
 - `4` 是 4-bet 底池
 - `I/O` 是有位置/没位置
 - `R/C` 是翻前最后主动进攻者/翻前跟注者
+
+必须先按时间顺序读完整条翻前行动线：无加注的 limp pot 使用 `LP`；limp 后只有一次 isolation raise 使用 `ISO`；没有前置 limp 的 open/call 才使用 `S`；3-bet 和 4-bet 继续使用原代码。
 
 ## 可信度标记
 
